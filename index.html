@@ -94,8 +94,13 @@ html:has(dialog[open]){overflow:hidden}
 @media(max-width:720px){.casebody{display:block}.casebody .cover{min-height:0;height:32svh;border-radius:24px 24px 0 0}.casebody img{height:87%;width:auto;max-width:96%;object-fit:contain;box-shadow:none}.casebody .illus{height:83%;width:auto}.casecopy{padding:24px}.wall{column-gap:12px}.cover .go{right:7px;bottom:7px;width:30px;height:30px;font-size:18px}.cover .no{font-size:10px;padding:2px 6px;left:7px;top:7px}.caption strong{font-size:clamp(20px,4.7vw,30px)}.caption small{font-size:13px}.cover,.wide .cover{height:41vw}.cover .illus{height:76%}.pb .illus{height:46%}.caseview{border-width:2px}.work:first-child.wide{grid-column:span 6}.work:first-child.wide .cover{height:58vw}.work:nth-child(2).wide{grid-column:span 6}.work:nth-child(2).wide .cover{height:58vw}#featured h2{font-size:18vw}.filters{margin-bottom:0}.filters button{font-size:10px;padding:8px 10px}}
 @media(prefers-reduced-motion:reduce){.work.wait{opacity:1;transform:none}}
 footer .eyebrow{justify-content:center}footer .eyebrow a{padding:10px 24px}.jarvis .caseview{width:75%}.jarvis .illus{height:46%;right:3%}.jarvisfull{cursor:zoom-in}#zoom{width:94vw;max-width:94vw;max-height:94vh;background:transparent;cursor:zoom-out}#zoom img{display:block;width:100%;max-height:93vh;object-fit:contain}#zoom button{position:absolute;top:8px;right:8px;border-radius:50%;background:white;color:black;width:36px;height:36px;font:24px Arial}
+
+body{isolation:isolate}body:before{z-index:-3}#silk{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-2;animation:mist .85s ease-out both}
+@keyframes mist{from{opacity:0}to{opacity:1}}
+body:after{background:radial-gradient(#fff9 .72px,transparent 1px) 0 0/4px 4px;opacity:.65}
+@media(prefers-reduced-motion:reduce),print{#silk{display:none}}
 </style>
-<main id="top"><section class="screen">
+<canvas id="silk" aria-hidden="true"></canvas><main id="top"><section class="screen">
 <header><nav><button id="bio">[ Обо мне ]</button><button id="contact">[ Связаться ↗ ]</button></nav></header>
 <div class="identity"><h1 aria-label="Lastlofty"><svg viewBox="0 0 500 93" preserveAspectRatio="none" aria-hidden="true"><text x="-2" y="90" textLength="500" lengthAdjust="spacingAndGlyphs">LASTLOFTY</text></svg></h1><p>Full stack developer</p></div>
 <div class="bottom"><a class="more" href="#featured">Листайте вниз <span>↓</span></a></div>
@@ -243,6 +248,74 @@ reduced.onchange=()=>{
 new ResizeObserver(queue).observe($('.wall'));
 $('#bio').onclick=()=>$('#about').scrollIntoView();$('#contact').onclick=()=>$('#links').scrollIntoView();
 initMotion();paint();document.fonts.ready.then(queue)
+;
+// Low-resolution colour field. The halftone screen stays crisp at full resolution.
+(()=>{
+ const canvas=document.getElementById('silk'),ctx=canvas.getContext('2d',{alpha:false});
+ if(!ctx)return;
+ const {sin,cos,exp,PI}=Math;
+ let w,h,frame,id=0,last=0,time=0,travel=0,px=.5,py=.5,x=.5,y=.5,focus=0,power=0,aspect=1;
+ let ripple=null;
+ function resize(){
+  aspect=innerWidth/innerHeight;
+  w=canvas.width=Math.min(300,Math.max(108,Math.round(innerWidth/5)));
+  h=canvas.height=Math.min(220,Math.max(84,Math.round(w/aspect)));
+  frame=ctx.createImageData(w,h)
+ }
+ function render(now){
+  id=0;
+  if(document.hidden||reduced.matches)return;
+  id=requestAnimationFrame(render);
+  if(now-last<32)return;
+  const dt=Math.min(.09,(now-last)/1000);last=now;time+=dt;
+  const ease=1-exp(-dt*5);
+  x+=(px-x)*ease;y+=(py-y)*ease;power+=(focus-power)*ease;
+  travel+=(scrollY/innerHeight-travel)*(1-exp(-dt*3));
+  const t=time*.43+travel*.61, pixels=frame.data;
+  const drift=.19*sin(.84*t),roll=.19*cos(.71*t),wave=sin(t*.72)*.23;
+  const age=ripple?time-ripple.time:2;
+  if(age>1.55)ripple=null;
+  const strength=.98-.48*Math.min(1,travel);
+  for(let j=0,k=0;j<h;j++){
+   const v=j/h,side=.14*sin(v*5.7+t*.74)+.05*sin(v*9-t*.45);
+   const dy=(v-y)**2,ry=ripple?(v-ripple.y)**2:0;
+   for(let i=0;i<w;i++){
+    const u=i/w,dx=(u-x)*aspect;
+    const glow=power*exp(-7*(dx*dx+dy));
+    let a=u+side+drift+dx*.32*glow;
+    let b=v+.16*sin(4.5*a-t*.66)+roll+.16*(v-y)*glow;
+    if(ripple){
+     const d=Math.sqrt(((u-ripple.x)*aspect)**2+ry)-age*.61;
+     b+=.065*sin(d*30)*exp(-d*d*42)*(1-age/1.55)
+    }
+    const f=b+.22*sin(5*a+2*b+t*.53)+.11*sin(6*b+2*a-t*.55)+.26*a+wave;
+    const angle=f*6.4+.68*sin(a*4-t*.9);
+    const fold=.5+.5*cos(angle);
+    const light=fold**6;
+    const cool=.5+.5*sin(a*4.6-b*2.7+t*.47);
+    const tint=.5+.5*sin(6.7*f+a*3.1+t*.9);
+    const rim=.5+.5*sin(angle*1.72+t*.45);
+    const pearl=light*32+glow*23;
+    pixels[k++]=228+strength*(cool*64-43+pearl+rim*13-16*tint);
+    pixels[k++]=231+strength*(tint*36-37+pearl+rim*16-15*cool);
+    pixels[k++]=255+strength*(14-29*cool-19*rim+light*27+glow*10);
+    pixels[k++]=255
+   }
+  }
+  ctx.putImageData(frame,0,0)
+ }
+ function run(){
+  cancelAnimationFrame(id);
+  if(!document.hidden&&!reduced.matches){resize();last=0;id=requestAnimationFrame(render)}
+ }
+ function point(e){px=e.clientX/innerWidth;py=e.clientY/innerHeight;focus=1}
+ addEventListener('pointermove',point,{passive:true});
+ addEventListener('pointerdown',e=>{point(e);ripple={x:px,y:py,time}},{passive:true});
+ addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')focus=0},{passive:true});
+ addEventListener('pointercancel',()=>focus=0);
+ document.documentElement.addEventListener('pointerleave',()=>focus=0);
+ addEventListener('resize',resize);document.addEventListener('visibilitychange',run);reduced.addEventListener('change',run);run()
+})();
 </script></html><!--Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
