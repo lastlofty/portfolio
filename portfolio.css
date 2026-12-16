@@ -9,6 +9,9 @@
 .tools dd {margin:7px 0 23px 31px;font-size:clamp(16px,1.3vw,21px);line-height:1.55}
 .profile {display:flex;flex-direction:column;align-items:flex-start;gap:26px}
 .profile h2 {margin:0}
+.portrait {position:relative;width:clamp(145px,17vw,270px);aspect-ratio:1;border-radius:26%;overflow:hidden;transform:rotate(-5deg);background:linear-gradient(145deg,#fff1f6,#d1bcff);border:5px solid #ffffff99}
+.portrait img {width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply;transform:scale(1.7)}
+.portrait:after {content:"";position:absolute;inset:0;background:radial-gradient(#fff6 .7px, transparent 1px) 0 0/4px 4px}
 .timeline {border-left:1px solid #6441cb75;padding-left:23px;margin-top:30px}
 .timeline .experience {position:relative;padding:0 0 28px;border:none}
 .timeline .experience:before {content:"";position:absolute;left:-29px;top:6px;border-radius:50%;width:11px;height:11px;background:#603fe3}
@@ -22,9 +25,9 @@
  #featured .filters {margin-top:22px}
 }
 @media(max-width:850px){
- .profile {margin-bottom:40px;display:grid;grid-template-columns:1fr auto;gap:18px 6px}
- .profile h2 {font-size:13vw;margin:0}
- .portrait {width:34vw}
+ .profile {margin-bottom:40px;display:grid;grid-template-columns:1fr auto;gap:20px}
+ .profile h2 {font-size:15vw;margin:0}
+ .portrait {width:27vw}
  .profile a {grid-column:1/-1;justify-self:start}
  .rail {font-size:12px;gap:3vw}
 }
@@ -48,9 +51,6 @@
  #featured .wall.picks .work {grid-column:span 6}
  #featured .wall.picks .cover {height:58vw}
 }
-.portrait {position:relative;isolation:isolate;aspect-ratio:1;overflow:hidden;border-radius:0 0 50% 50%}
-.portrait:before {content:"";position:absolute;inset:12% 0 0;border-radius:50% 50% 0 0;background:linear-gradient(130deg,#ffbcd7,#bcadff 55%,#94d9ff);z-index:-1}
-.portrait img {display:block;width:100%;height:auto}
-@media(min-width:851px){.portrait{width:min(28vw,390px)}}
+
 @media(min-width:851px){#about .profile h2{font-size:10vw}}
-@media(max-width:850px){#about .profile h2{margin:0;align-self:center}.portrait img{transform:scaleX(-1)}}
+@media(max-width:850px){#about .profile h2{margin:0;align-self:center}}
